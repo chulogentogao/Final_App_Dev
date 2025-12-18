@@ -55,14 +55,13 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const login = async (email: string, password: string) => {
     try {
       setLoading(true);
-      await authService.csrfCookie();
       const response = await authService.login({ email, password });
-      
+
       // Backend returns { status: true, message: '...', data: { user: {...} } }
       if (response.data && response.data.status) {
         const responseData = response.data.data;
         const user = responseData?.user;
-        
+
         if (user) {
           try {
             const me = await authService.getUser();
@@ -81,13 +80,13 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       }
     } catch (error: any) {
       console.error('Login error:', error);
-      
+
       // Handle network errors
       if (error.code === 'ERR_NETWORK' || error.message === 'Network Error') {
         toast.error('Cannot connect to server. Please check if the backend is running.');
         throw error;
       }
-      
+
       // Handle validation errors
       if (error.response?.status === 422 && error.response?.data?.errors) {
         const validationErrors = Object.values(error.response.data.errors).flat();
@@ -114,18 +113,17 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const register = async (name: string, email: string, password: string, password_confirmation: string) => {
     try {
       setLoading(true);
-      await authService.csrfCookie();
       const response = await authService.register({ name, email, password, password_confirmation });
-      
+
       // Backend returns { status: true, message: '...', data: { user: {...} } }
       if (response.data && response.data.status) {
         const responseData = response.data.data;
         const user = responseData?.user;
-        
+
         if (user) {
           setUser(user);
           toast.success(response.data.message || 'Registration successful');
-      router.push('/dashboard');
+          router.push('/dashboard');
         } else {
           throw new Error('Invalid response format from server');
         }
@@ -134,7 +132,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       }
     } catch (error: any) {
       console.error('Registration error:', error);
-      
+
       // Handle validation errors
       if (error.response?.status === 422 && error.response?.data?.errors) {
         const validationErrors = Object.values(error.response.data.errors).flat();
@@ -166,20 +164,11 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
   const updateProfile = async (data: any) => {
     try {
-      setLoading(true);
-      const response = await authService.updateProfile(data);
-      // Backend returns { status: true, message: '...', data: {...} }
-      const userData = response.data.data || response.data;
-      setUser(userData);
-      toast.success(response.data.message || 'Profile updated successfully');
-    } catch (error: any) {
-      const errorMessage = error.response?.data?.message || error.response?.data?.errors
-        ? Object.values(error.response.data.errors).flat().join(', ')
-        : 'Failed to update profile';
-      toast.error(errorMessage);
-      throw error;
+      // The current backend API does not expose a /user/profile update route.
+      // Avoid calling a non-existent endpoint and explain to the user.
+      toast.error('Profile update is not available in this version of the API.');
     } finally {
-      setLoading(false);
+      // no-op
     }
   };
 
@@ -201,8 +190,8 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   // The backend returns roles_array with role names
   const isAdmin = user && (
     (Array.isArray(user.roles_array) && user.roles_array.includes('admin')) ||
-    (Array.isArray(user.roles) && user.roles.some((role: any) => 
-      (typeof role === 'string' && role === 'admin') || 
+    (Array.isArray(user.roles) && user.roles.some((role: any) =>
+      (typeof role === 'string' && role === 'admin') ||
       (typeof role === 'object' && role?.name === 'admin')
     ))
   ) || false;

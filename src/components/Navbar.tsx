@@ -8,10 +8,10 @@ import { useAuth } from '@/contexts/AuthContext';
 import { Button } from '@/components/ui/Button';
 import { Avatar } from '@/components/ui/Avatar';
 import { NavLink } from '@/components/ui/NavLink';
-import { 
-  HomeIcon, 
-  CubeIcon, 
-  ArrowPathIcon, 
+import {
+  HomeIcon,
+  CubeIcon,
+  ArrowPathIcon,
   UserCircleIcon,
   Bars3Icon,
   XMarkIcon,
@@ -19,7 +19,6 @@ import {
   UsersIcon,
   ArrowRightOnRectangleIcon
 } from '@heroicons/react/24/outline';
-import { Notifications } from './Notifications';
 
 export default function Navbar() {
   const { user, isAuthenticated, isAdmin, logout } = useAuth();
@@ -28,11 +27,9 @@ export default function Navbar() {
   const navigation = [
     { name: 'Dashboard', href: '/dashboard', icon: HomeIcon },
     { name: 'Inventory', href: '/inventory', icon: CubeIcon },
-    { name: 'Transactions', href: '/transactions', icon: ArrowPathIcon },
   ];
 
   const adminNavigation = [
-    { name: 'Categories', href: '/categories', icon: TagIcon },
     { name: 'Users', href: '/users', icon: UsersIcon },
   ];
 
@@ -105,74 +102,72 @@ export default function Navbar() {
                 <div className="ml-4 flex items-center md:ml-6">
                   {isAuthenticated ? (
                     <>
-                      <Notifications />
                       <Menu as="div" className="ml-3 relative">
-                      <div>
-                        <Menu.Button className="max-w-xs flex items-center text-sm rounded-full focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-gray-800 focus:ring-primary-500">
-                          <span className="sr-only">Open user menu</span>
-                          <div className="flex items-center space-x-3">
-                            <div className="hidden lg:block text-right">
-                              <p className="text-sm font-medium text-white">{user?.name}</p>
-                              <p className="text-xs text-gray-400">{user?.email}</p>
+                        <div>
+                          <Menu.Button className="max-w-xs flex items-center text-sm rounded-full focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-gray-800 focus:ring-primary-500">
+                            <span className="sr-only">Open user menu</span>
+                            <div className="flex items-center space-x-3">
+                              <div className="hidden lg:block text-right">
+                                <p className="text-sm font-medium text-white">{user?.name}</p>
+                                <p className="text-xs text-gray-400">{user?.email}</p>
+                              </div>
+                              <Avatar
+                                name={user?.name || 'User'}
+                                imageUrl={user?.profile_image ? `${process.env.NEXT_PUBLIC_API_URL?.replace('/api', '')}/storage/${user.profile_image}` : undefined}
+                                size="md"
+                              />
                             </div>
-                            <Avatar
-                              name={user?.name || 'User'}
-                              imageUrl={user?.profile_image ? `${process.env.NEXT_PUBLIC_API_URL?.replace('/api', '')}/storage/${user.profile_image}` : undefined}
-                              size="md"
-                            />
-                          </div>
-                        </Menu.Button>
-                      </div>
-                      <Transition
-                        as={Fragment}
-                        enter="transition ease-out duration-100"
-                        enterFrom="transform opacity-0 scale-95"
-                        enterTo="transform opacity-100 scale-100"
-                        leave="transition ease-in duration-75"
-                        leaveFrom="transform opacity-100 scale-100"
-                        leaveTo="transform opacity-0 scale-95"
-                      >
-                        <Menu.Items className="origin-top-right absolute right-0 mt-2 w-56 rounded-md shadow-lg bg-white ring-1 ring-black ring-opacity-5 focus:outline-none z-50">
-                          <div className="py-1">
-                            {userMenuItems.map((item, index) => (
-                              <Menu.Item key={index}>
-                                {({ active }) => {
-                                  const baseClasses = `${
-                                    active ? 'bg-gray-100' : ''
-                                  } flex items-center px-4 py-2 text-sm transition-colors`;
-                                  
-                                  const variantClasses = item.variant === 'danger' 
-                                    ? 'text-danger-700 hover:bg-danger-50' 
-                                    : 'text-gray-700';
+                          </Menu.Button>
+                        </div>
+                        <Transition
+                          as={Fragment}
+                          enter="transition ease-out duration-100"
+                          enterFrom="transform opacity-0 scale-95"
+                          enterTo="transform opacity-100 scale-100"
+                          leave="transition ease-in duration-75"
+                          leaveFrom="transform opacity-100 scale-100"
+                          leaveTo="transform opacity-0 scale-95"
+                        >
+                          <Menu.Items className="origin-top-right absolute right-0 mt-2 w-56 rounded-md shadow-lg bg-white ring-1 ring-black ring-opacity-5 focus:outline-none z-50">
+                            <div className="py-1">
+                              {userMenuItems.map((item, index) => (
+                                <Menu.Item key={index}>
+                                  {({ active }) => {
+                                    const baseClasses = `${active ? 'bg-gray-100' : ''
+                                      } flex items-center px-4 py-2 text-sm transition-colors`;
 
-                                  if (item.href) {
+                                    const variantClasses = item.variant === 'danger'
+                                      ? 'text-danger-700 hover:bg-danger-50'
+                                      : 'text-gray-700';
+
+                                    if (item.href) {
+                                      return (
+                                        <Link
+                                          href={item.href}
+                                          className={`${baseClasses} ${variantClasses}`}
+                                        >
+                                          {item.icon && <span className="mr-3">{item.icon}</span>}
+                                          {item.label}
+                                        </Link>
+                                      );
+                                    }
+
                                     return (
-                                      <Link
-                                        href={item.href}
-                                        className={`${baseClasses} ${variantClasses}`}
+                                      <button
+                                        onClick={item.onClick}
+                                        className={`${baseClasses} ${variantClasses} w-full text-left`}
                                       >
                                         {item.icon && <span className="mr-3">{item.icon}</span>}
                                         {item.label}
-                                      </Link>
+                                      </button>
                                     );
-                                  }
-
-                                  return (
-                                    <button
-                                      onClick={item.onClick}
-                                      className={`${baseClasses} ${variantClasses} w-full text-left`}
-                                    >
-                                      {item.icon && <span className="mr-3">{item.icon}</span>}
-                                      {item.label}
-                                    </button>
-                                  );
-                                }}
-                              </Menu.Item>
-                            ))}
-                          </div>
-                        </Menu.Items>
-                      </Transition>
-                    </Menu>
+                                  }}
+                                </Menu.Item>
+                              ))}
+                            </div>
+                          </Menu.Items>
+                        </Transition>
+                      </Menu>
                     </>
                   ) : (
                     <div className="flex items-center space-x-3">
@@ -223,12 +218,11 @@ export default function Navbar() {
                           {userMenuItems.map((item, index) => (
                             <Menu.Item key={index}>
                               {({ active }) => {
-                                const baseClasses = `${
-                                  active ? 'bg-gray-100' : ''
-                                } flex items-center px-4 py-2 text-sm transition-colors`;
-                                
-                                const variantClasses = item.variant === 'danger' 
-                                  ? 'text-danger-700 hover:bg-danger-50' 
+                                const baseClasses = `${active ? 'bg-gray-100' : ''
+                                  } flex items-center px-4 py-2 text-sm transition-colors`;
+
+                                const variantClasses = item.variant === 'danger'
+                                  ? 'text-danger-700 hover:bg-danger-50'
                                   : 'text-gray-700';
 
                                 if (item.href) {
@@ -304,11 +298,10 @@ export default function Navbar() {
                       <Link
                         key={item.name}
                         href={item.href}
-                        className={`${
-                          isActive
+                        className={`${isActive
                             ? 'bg-primary-600 text-white'
                             : 'text-gray-300 hover:bg-gray-700 hover:text-white'
-                        } flex items-center space-x-2 px-3 py-2 rounded-md text-base font-medium`}
+                          } flex items-center space-x-2 px-3 py-2 rounded-md text-base font-medium`}
                       >
                         <Icon className="h-5 w-5" />
                         <span>{item.name}</span>
@@ -322,11 +315,10 @@ export default function Navbar() {
                       <Link
                         key={item.name}
                         href={item.href}
-                        className={`${
-                          isActive
+                        className={`${isActive
                             ? 'bg-primary-600 text-white'
                             : 'text-gray-300 hover:bg-gray-700 hover:text-white'
-                        } flex items-center space-x-2 px-3 py-2 rounded-md text-base font-medium`}
+                          } flex items-center space-x-2 px-3 py-2 rounded-md text-base font-medium`}
                       >
                         <Icon className="h-5 w-5" />
                         <span>{item.name}</span>
